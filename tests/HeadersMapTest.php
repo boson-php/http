@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace Boson\Component\Http\Tests;
 
 use Boson\Component\Http\Component\HeadersMap;
-use Testo\Assert;
-use Testo\Test;
+use PHPUnit\Framework\Attributes\Group;
 
-#[Test]
-final class HeadersMapTest
+#[Group('boson-php/http')]
+final class HeadersMapTest extends TestCase
 {
     public function testCreateEmpty(): void
     {
         $headers = new HeadersMap();
 
-        Assert::count($headers, 0);
-        Assert::false($headers->has('Content-Type'));
+        self::assertCount(0, $headers);
+        self::assertFalse($headers->has('Content-Type'));
     }
 
     public function testCreateFromArray(): void
@@ -26,10 +25,10 @@ final class HeadersMapTest
             'X-Custom-Header' => ['value1', 'value2'],
         ]);
 
-        Assert::true($headers->has('content-type'));
-        Assert::true($headers->has('x-custom-header'));
-        Assert::same($headers->first('Content-Type'), 'application/json');
-        Assert::same($headers->all('X-Custom-Header'), ['value1', 'value2']);
+        self::assertTrue($headers->has('content-type'));
+        self::assertTrue($headers->has('x-custom-header'));
+        self::assertSame('application/json', $headers->first('Content-Type'));
+        self::assertSame(['value1', 'value2'], $headers->all('X-Custom-Header'));
     }
 
     public function testCreateFromHeadersMap(): void
@@ -40,8 +39,8 @@ final class HeadersMapTest
 
         $headers = HeadersMap::createFromHeaders($original);
 
-        Assert::true($headers->has('content-type'));
-        Assert::same($headers->first('Content-Type'), 'application/json');
+        self::assertTrue($headers->has('content-type'));
+        self::assertSame('application/json', $headers->first('Content-Type'));
     }
 
     public function testFirstHeader(): void
@@ -50,9 +49,9 @@ final class HeadersMapTest
             'X-Custom' => ['value1', 'value2'],
         ]);
 
-        Assert::same($headers->first('X-Custom'), 'value1');
-        Assert::null($headers->first('Non-Existent'));
-        Assert::same($headers->first('Non-Existent', 'default'), 'default');
+        self::assertSame('value1', $headers->first('X-Custom'));
+        self::assertNull($headers->first('Non-Existent'));
+        self::assertSame('default', $headers->first('Non-Existent', 'default'));
     }
 
     public function testAllHeaders(): void
@@ -61,8 +60,8 @@ final class HeadersMapTest
             'X-Custom' => ['value1', 'value2'],
         ]);
 
-        Assert::same($headers->all('X-Custom'), ['value1', 'value2']);
-        Assert::same($headers->all('Non-Existent'), []);
+        self::assertSame(['value1', 'value2'], $headers->all('X-Custom'));
+        self::assertSame([], $headers->all('Non-Existent'));
     }
 
     public function testContainsHeader(): void
@@ -71,10 +70,10 @@ final class HeadersMapTest
             'X-Custom' => ['value1', 'value2'],
         ]);
 
-        Assert::true($headers->contains('X-Custom', 'value1'));
-        Assert::true($headers->contains('x-custom', 'value2'));
-        Assert::false($headers->contains('X-Custom', 'value3'));
-        Assert::false($headers->contains('Non-Existent', 'value'));
+        self::assertTrue($headers->contains('X-Custom', 'value1'));
+        self::assertTrue($headers->contains('x-custom', 'value2'));
+        self::assertFalse($headers->contains('X-Custom', 'value3'));
+        self::assertFalse($headers->contains('Non-Existent', 'value'));
     }
 
     public function testHeadersIteration(): void
@@ -94,7 +93,7 @@ final class HeadersMapTest
             $actual[$name] = $value;
         }
 
-        Assert::same($actual, $expected);
+        self::assertSame($expected, $actual);
     }
 
     public function testHeadersCount(): void
@@ -104,7 +103,7 @@ final class HeadersMapTest
             'X-Custom' => ['value1', 'value2'],
         ]);
 
-        Assert::count($headers, 2);
+        self::assertCount(2, $headers);
     }
 
     public function testHeaderNameFormatting(): void
@@ -114,9 +113,9 @@ final class HeadersMapTest
             'X-Custom-Header' => 'value',
         ]);
 
-        Assert::true($headers->has('content-type'));
-        Assert::true($headers->has('x-custom-header'));
-        Assert::true($headers->has('Content-Type'));
-        Assert::true($headers->has('X-CUSTOM-HEADER'));
+        self::assertTrue($headers->has('content-type'));
+        self::assertTrue($headers->has('x-custom-header'));
+        self::assertTrue($headers->has('Content-Type'));
+        self::assertTrue($headers->has('X-CUSTOM-HEADER'));
     }
 }

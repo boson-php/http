@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Boson\Component\Http\Tests;
 
 use Boson\Component\Http\Component\MutableHeadersMap;
-use Testo\Assert;
-use Testo\Test;
+use PHPUnit\Framework\Attributes\Group;
 
-#[Test]
-final class MutableHeadersMapTest
+#[Group('boson-php/http')]
+final class MutableHeadersMapTest extends TestCase
 {
     public function testSetHeader(): void
     {
@@ -17,9 +16,9 @@ final class MutableHeadersMapTest
 
         $headers->set('Content-Type', 'application/json');
 
-        Assert::true($headers->has('content-type'));
-        Assert::same($headers->first('Content-Type'), 'application/json');
-        Assert::count($headers, 1);
+        self::assertTrue($headers->has('content-type'));
+        self::assertSame('application/json', $headers->first('Content-Type'));
+        self::assertCount(1, $headers);
     }
 
     public function testSetHeaderOverwritesExisting(): void
@@ -29,9 +28,9 @@ final class MutableHeadersMapTest
         $headers->set('Content-Type', 'text/plain');
         $headers->set('Content-Type', 'application/json');
 
-        Assert::true($headers->has('content-type'));
-        Assert::same($headers->first('Content-Type'), 'application/json');
-        Assert::count($headers, 1);
+        self::assertTrue($headers->has('content-type'));
+        self::assertSame('application/json', $headers->first('Content-Type'));
+        self::assertCount(1, $headers);
     }
 
     public function testAddHeader(): void
@@ -41,9 +40,9 @@ final class MutableHeadersMapTest
         $headers->add('X-Custom', 'value1');
         $headers->add('X-Custom', 'value2');
 
-        Assert::true($headers->has('x-custom'));
-        Assert::same($headers->all('X-Custom'), ['value1', 'value2']);
-        Assert::count($headers, 1);
+        self::assertTrue($headers->has('x-custom'));
+        self::assertSame(['value1', 'value2'], $headers->all('X-Custom'));
+        self::assertCount(1, $headers);
     }
 
     public function testRemoveHeader(): void
@@ -55,9 +54,9 @@ final class MutableHeadersMapTest
 
         $headers->remove('content-type');
 
-        Assert::false($headers->has('Content-Type'));
-        Assert::true($headers->has('X-Custom'));
-        Assert::count($headers, 1);
+        self::assertFalse($headers->has('Content-Type'));
+        self::assertTrue($headers->has('X-Custom'));
+        self::assertCount(1, $headers);
     }
 
     public function testRemoveAllHeaders(): void
@@ -69,9 +68,9 @@ final class MutableHeadersMapTest
 
         $headers->removeAll();
 
-        Assert::false($headers->has('Content-Type'));
-        Assert::false($headers->has('X-Custom'));
-        Assert::count($headers, 0);
+        self::assertFalse($headers->has('Content-Type'));
+        self::assertFalse($headers->has('X-Custom'));
+        self::assertCount(0, $headers);
     }
 
     public function testCreateFromIterable(): void
@@ -81,11 +80,11 @@ final class MutableHeadersMapTest
             'X-Custom-Header' => ['value1', 'value2'],
         ]);
 
-        Assert::true($headers->has('content-type'));
-        Assert::true($headers->has('x-custom-header'));
-        Assert::same($headers->first('Content-Type'), 'application/json');
-        Assert::same($headers->all('X-Custom-Header'), ['value1', 'value2']);
-        Assert::count($headers, 2);
+        self::assertTrue($headers->has('content-type'));
+        self::assertTrue($headers->has('x-custom-header'));
+        self::assertSame('application/json', $headers->first('Content-Type'));
+        self::assertSame(['value1', 'value2'], $headers->all('X-Custom-Header'));
+        self::assertCount(2, $headers);
     }
 
     public function testCreateFromHeadersMap(): void
@@ -96,9 +95,9 @@ final class MutableHeadersMapTest
 
         $headers = MutableHeadersMap::createFromHeaders($original);
 
-        Assert::true($headers->has('content-type'));
-        Assert::same($headers->first('Content-Type'), 'application/json');
-        Assert::count($headers, 1);
+        self::assertTrue($headers->has('content-type'));
+        self::assertSame('application/json', $headers->first('Content-Type'));
+        self::assertCount(1, $headers);
     }
 
     public function testHeaderNameFormatting(): void
@@ -108,10 +107,10 @@ final class MutableHeadersMapTest
         $headers->set('CONTENT-TYPE', 'application/json');
         $headers->set('X-Custom-Header', 'value');
 
-        Assert::true($headers->has('content-type'));
-        Assert::true($headers->has('x-custom-header'));
-        Assert::true($headers->has('Content-Type'));
-        Assert::true($headers->has('X-CUSTOM-HEADER'));
+        self::assertTrue($headers->has('content-type'));
+        self::assertTrue($headers->has('x-custom-header'));
+        self::assertTrue($headers->has('Content-Type'));
+        self::assertTrue($headers->has('X-CUSTOM-HEADER'));
     }
 
     public function testHeadersIteration(): void
@@ -131,6 +130,6 @@ final class MutableHeadersMapTest
             $actual[$name] = $value;
         }
 
-        Assert::same($actual, $expected);
+        self::assertSame($expected, $actual);
     }
 }

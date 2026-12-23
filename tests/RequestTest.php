@@ -6,30 +6,29 @@ namespace Boson\Component\Http\Tests;
 
 use Boson\Component\Http\Component\Method;
 use Boson\Component\Http\Request;
-use Testo\Assert;
-use Testo\Test;
+use PHPUnit\Framework\Attributes\Group;
 
-#[Test]
-final class RequestTest
+#[Group('boson-php/http')]
+final class RequestTest extends TestCase
 {
     public function testCreateEmpty(): void
     {
         $request = new Request();
 
-        Assert::same($request->method, Method::Get);
-        Assert::same((string) $request->url, 'about:blank');
-        Assert::count($request->headers, 0);
-        Assert::same($request->body, '');
+        self::assertSame(Method::Get, $request->method);
+        self::assertSame('about:blank', (string) $request->url);
+        self::assertCount(0, $request->headers);
+        self::assertSame('', $request->body);
     }
 
     public function testCreateWithCustomMethod(): void
     {
         $request = new Request('POST');
 
-        Assert::same($request->method, Method::Post);
-        Assert::same((string) $request->url, 'about:blank');
-        Assert::count($request->headers, 0);
-        Assert::same($request->body, '');
+        self::assertSame(Method::Post, $request->method);
+        self::assertSame('about:blank', (string) $request->url);
+        self::assertCount(0, $request->headers);
+        self::assertSame('', $request->body);
     }
 
     public function testCreateWithCustomUrl(): void
@@ -39,10 +38,10 @@ final class RequestTest
             url: 'https://example.com/api',
         );
 
-        Assert::same($request->method, Method::Get);
-        Assert::same((string) $request->url, 'https://example.com/api');
-        Assert::count($request->headers, 0);
-        Assert::same($request->body, '');
+        self::assertSame(Method::Get, $request->method);
+        self::assertSame('https://example.com/api', (string) $request->url);
+        self::assertCount(0, $request->headers);
+        self::assertSame('', $request->body);
     }
 
     public function testCreateWithCustomHeaders(): void
@@ -56,14 +55,14 @@ final class RequestTest
             ],
         );
 
-        Assert::same($request->method, Method::Get);
-        Assert::same((string) $request->url, '/');
-        Assert::count($request->headers, 2);
-        Assert::true($request->headers->has('content-type'));
-        Assert::same($request->headers->first('content-type'), 'application/json');
-        Assert::true($request->headers->has('x-custom'));
-        Assert::same($request->headers->first('x-custom'), 'value');
-        Assert::same($request->body, '');
+        self::assertSame(Method::Get, $request->method);
+        self::assertSame('/', (string) $request->url);
+        self::assertCount(2, $request->headers);
+        self::assertTrue($request->headers->has('content-type'));
+        self::assertSame('application/json', $request->headers->first('content-type'));
+        self::assertTrue($request->headers->has('x-custom'));
+        self::assertSame('value', $request->headers->first('x-custom'));
+        self::assertSame('', $request->body);
     }
 
     public function testCreateWithCustomBody(): void
@@ -75,10 +74,10 @@ final class RequestTest
             body: '{"key": "value"}',
         );
 
-        Assert::same($request->method, Method::Post);
-        Assert::same((string) $request->url, '/');
-        Assert::count($request->headers, 0);
-        Assert::same($request->body, '{"key": "value"}');
+        self::assertSame(Method::Post, $request->method);
+        self::assertSame('/', (string) $request->url);
+        self::assertCount(0, $request->headers);
+        self::assertSame('{"key": "value"}', $request->body);
     }
 
     public function testCreateFromRequest(): void
@@ -94,12 +93,12 @@ final class RequestTest
 
         $request = Request::createFromRequest($original);
 
-        Assert::same($request->method, Method::Post);
-        Assert::same((string) $request->url, 'https://example.com/api');
-        Assert::count($request->headers, 1);
-        Assert::true($request->headers->has('content-type'));
-        Assert::same($request->headers->first('content-type'), 'application/json');
-        Assert::same($request->body, '{"key": "value"}');
+        self::assertSame(Method::Post, $request->method);
+        self::assertSame('https://example.com/api', (string) $request->url);
+        self::assertCount(1, $request->headers);
+        self::assertTrue($request->headers->has('content-type'));
+        self::assertSame('application/json', $request->headers->first('content-type'));
+        self::assertSame('{"key": "value"}', $request->body);
     }
 
     public function testCreateFromRequestWithCloning(): void
@@ -115,13 +114,13 @@ final class RequestTest
 
         $request = Request::createFromRequest($original);
 
-        Assert::notSame($request->headers, $original->headers);
+        self::assertNotSame($original->headers, $request->headers);
     }
 
     public function testMethodCaseInsensitivity(): void
     {
         $request = new Request('post');
 
-        Assert::same($request->method, Method::Post);
+        self::assertSame(Method::Post, $request->method);
     }
 }
